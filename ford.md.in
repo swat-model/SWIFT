@@ -1,0 +1,13 @@
+---
+project: SWIFT+
+output_dir: @CMAKE_CURRENT_BINARY_DIR@/doc
+src_dir: src
+version: @SWIFT_VERSION@ 
+revision: @SWIFT_VERSION@ 
+print_creation_date: true
+creation_date: %Y-%m-%d
+graph: true
+coloured_edges: true
+---
+
+SWIFT+ Model Sources (@SWIFT_VERSION@) 
