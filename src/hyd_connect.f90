@@ -387,7 +387,7 @@
         do i = 1, sp_ob%objs
         
         if (iord > 1000) then        
-          open (9002,file="looping.con",recl = 1500)
+          open (9002,file="looping.con",recl = 4000000)
           write (9002, *) "LOOPING.CON CHECKING INFINITE LOOPS"
           do iob = 1, sp_ob%objs
             if (ob(iob)%fired == 0 .and. ob(iob)%rcv_tot > 0) then
@@ -506,7 +506,8 @@
       !! write calculated and input drainage areas for all objects except hru's
       !! the following file is for debugging purposes
       
-      open (9002,file="drareas.out",recl = 8000)
+      !! long records for objects with many links
+      open (9002,file="drareas.out",recl = 4000000)
       write (9002,*) bsn%name, prog
       write(9002, 200) hydcon_hdr, hydcon_in_hdr, "          ",             &
           hydcon_in_hdr, "          ", hydcon_in_hdr

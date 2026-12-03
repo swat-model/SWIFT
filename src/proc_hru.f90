@@ -79,6 +79,10 @@
           ob(iob)%hd(ipro)%solp = hru_ex(ihru)%runoff(ipro)%solp * ob(iob)%hd(ipro)%flo / 1000.
           ob(iob)%hd(ipro)%nh3 = hru_ex(ihru)%runoff(ipro)%nh3 * ob(iob)%hd(ipro)%flo / 1000.
           ob(iob)%hd(ipro)%no2 = hru_ex(ihru)%runoff(ipro)%no2 * ob(iob)%hd(ipro)%flo / 1000.
+          !! channels route no ammonium or nitrite; add them to nitrate
+          ob(iob)%hd(ipro)%no3 = ob(iob)%hd(ipro)%no3 + ob(iob)%hd(ipro)%nh3 + ob(iob)%hd(ipro)%no2
+          ob(iob)%hd(ipro)%nh3 = 0.
+          ob(iob)%hd(ipro)%no2 = 0.
         end do
       end do
       

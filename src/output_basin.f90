@@ -75,6 +75,12 @@
         bsn_ch_out%bed_dep = bsn_ch_out%bed_dep + cha2(icha)%bed_dep
       end do
       
+			!! divide by basin area, to get kg/ha (rtb)
+			bsn_ch_out%bank_ero = bsn_ch_out%bank_ero / bsn%area_tot_ha
+			bsn_ch_out%bed_ero = bsn_ch_out%bed_ero / bsn%area_tot_ha 
+			bsn_ch_out%fp_dep = bsn_ch_out%fp_dep / bsn%area_tot_ha
+			bsn_ch_out%bed_dep = bsn_ch_out%bed_dep / bsn%area_tot_ha
+			
       !! write basin output
       write (107, *)  ' BASIN   ', bsn%name, '   TOTAL_LENGTH KM ', &                   !write file header
           ch_tot_length," - ", prog 

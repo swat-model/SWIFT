@@ -1,7 +1,7 @@
       subroutine proc_aqu
     
       use aquifer_module1
-      use hydrograph_module, only : sp_ob, aqu2
+      use hydrograph_module, only : sp_ob, aqu2, hz
       use input_file_module
          
       implicit none
@@ -30,7 +30,11 @@
         if (eof < 0) exit
         backspace (107)
         !! read from the aquifer database file named aquifer.aqu
-        read (107,*,iostat=eof) k, aqu1(i)%name, aqu2(i)%trap
+        !! aqu_dr.swf: aquifer number and eight delivery ratios (no name)
+        aqu2(i)%trap = hz
+        read (107,*,iostat=eof) k, aqu2(i)%trap%flo, aqu2(i)%trap%sed, aqu2(i)%trap%orgn,          &
+            aqu2(i)%trap%sedp, aqu2(i)%trap%no3, aqu2(i)%trap%solp, aqu2(i)%trap%nh3, aqu2(i)%trap%no2
+        write (aqu1(i)%name, '(A3,I0)') "aq_", k
         if (eof < 0) exit
       end do
 

@@ -49,7 +49,8 @@
       inquire (file=con_file, exist=i_exist)
       if (i_exist ) then
         do
-          open (107,file=con_file)
+          !! long records for routing units with many outgoing links
+          open (107,file=con_file,recl=4000000)
           read (107,*,iostat=eof) titldum
           if (eof < 0) exit
           read (107,*,iostat=eof) header

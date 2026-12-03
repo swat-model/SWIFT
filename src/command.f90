@@ -197,7 +197,7 @@
           case ("outlet")  !outlet
             ob(icmd)%hd(1) = ob(icmd)%hin
             write (1981, 300) ob(icmd)%props, ob(icmd)%name, ob(icmd)%area_ha,  &
-                ' INFLOW     ', ob(iob)%hin
+                ' INFLOW     ', ob(icmd)%hin
               
           case ("chandeg")  !swatdeg channel
             isdch = ob(icmd)%num

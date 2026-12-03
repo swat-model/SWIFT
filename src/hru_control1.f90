@@ -14,7 +14,8 @@
       integer,  intent (in) :: iob
       real :: residence                 !m3/m3      |residence time
       real :: trap_eff                  !frac       |Brune reservoir trap efficiency
-      
+      type (hyd_output) :: wet_in       !           |water and constituents entering the wetland
+
       ihru = ob(iob)%props
       
       write (1980, '(*(G16.4))') 'ihru: ',ihru, 'name: ', hru_dat(ihru)%name,       &
@@ -35,15 +36,22 @@
    
       !! if wetland, use wetland model
       if (hru_dat(ihru)%surf_stor == "y") then         
+        !! wetland receives the hru runoff plus any inflow; water and dissolved
+        !! constituents pass, particulates leave at (1 - trap efficiency)
+        wet_in = ob(iob)%hd(1) + ob(iob)%hin
         !! calculate Brune trap efficiency (deposition)
-        if (ob(iob)%hin%flo > 1.) then
-          residence = hru_dat(ihru)%wet%pvol / ob(iob)%hin%flo
+        if (wet_in%flo > 1.) then
+          residence = hru_dat(ihru)%wet%pvol / wet_in%flo
           trap_eff = residence / (.012 + 1.02 * residence)
         else
           trap_eff = 0.
         end if
         !! flow and constituents leaving wetland
-        ob(iob)%hd(1) = trap_eff * ob(iob)%hin
+        ob(iob)%hd(1) = wet_in
+        ob(iob)%hd(1)%sed = (1. - trap_eff) * wet_in%sed
+        ob(iob)%hd(1)%orgn = (1. - trap_eff) * wet_in%orgn
+        ob(iob)%hd(1)%sedp = (1. - trap_eff) * wet_in%sedp
+        ob(iob)%hd(1)%nh3 = (1. - trap_eff) * wet_in%nh3
         
         write (1980, *) ' INFLOW    ', ob(iob)%hin
         write (1980, *) ' OUTFLOW   ', ob(iob)%hd(1)

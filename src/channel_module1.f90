@@ -52,7 +52,9 @@
         type (channel_sediment_data) :: sed
       end type channel1
       type (channel1), dimension(:), allocatable :: cha1
- 
+      !! fraction of annual outflow withdrawn by diversions (optional chan_div.swf)
+      real, dimension(:), allocatable :: cha_div_fr
+
       type calibration_by_stream_order
         integer :: num_cha = 0      !       |number of channels in the stream orders
         real :: sum_wyr = 0.        !       |sum of widths per year 

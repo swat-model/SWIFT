@@ -64,6 +64,11 @@
       real :: q_sed                     !t/day      |sediment bed erosion per unit width
       real :: conc_chng                 !frac       |change in concentration of instream nutrient transformations
       real :: avg_wyr                   !mm???      |average bank width per year for basin
+      real :: q_mean                    !m3/s       |mean annual flow rate
+      real :: q1                        !m3/s       |flow rate exceeded 1% of the time (Q1)
+      real :: q_bf                      !m3/s       |in-channel flow capacity at bankfull depth
+      real :: flo_dep                   !m          |flow depth at Q1, capped at bankfull
+      real :: sed_rem                   !t          |sediment left after flood plain deposition
       
       300   format((I4,4x1A,1F16.4),*(8x,1a16,8G16.4,2x))
       
@@ -72,6 +77,20 @@
       cha1(icha)%area_ha = ob(iob)%area_ha
       cha1(icha)%name = ob(iob)%name
       
+      !! limit inflow to zero before routing
+      ob(iob)%hin%flo = Max (0., ob(iob)%hin%flo)
+      ob(iob)%hin%sed = Max (0., ob(iob)%hin%sed)
+      ob(iob)%hin%orgn = Max (0., ob(iob)%hin%orgn)
+      ob(iob)%hin%sedp = Max (0., ob(iob)%hin%sedp)
+      ob(iob)%hin%no3 = Max (0., ob(iob)%hin%no3)
+      ob(iob)%hin%solp = Max (0., ob(iob)%hin%solp)
+      ob(iob)%hin%nh3 = Max (0., ob(iob)%hin%nh3)
+      cha2(icha)%fp_dep = hz
+      cha2(icha)%bed_dep = hz
+      cha2(icha)%bank_ero = hz
+      cha2(icha)%bed_ero = hz
+      cha2(icha)%trans = hz
+
       !! calculate flood plain deposition and losses
       !! calculate sediment concentration at bankfull (Q1) using sediment rating curve exp
       fp_sed_conc = (cha1(icha)%sed%q1_qm) ** cha1(icha)%sed%rcurv_exp
@@ -82,10 +101,11 @@
       depo_fr = cha1(icha)%sed%fp_flo_fr * fp_sed_conc * trap_eff
       depo_fr = amax1(0., depo_fr)
       depo_fr = amin1(1., depo_fr)
-      cha2(icha)%fp_dep = depo_fr * ob(iob)%hin
+      !! flood plain deposits sediment and particulate n and p only
+      cha2(icha)%fp_dep%sed = depo_fr * ob(iob)%hin%sed
       !! don't deposit all the organics with the sediment
-      cha2(icha)%fp_dep%orgn = cha1(icha)%sed%n_dep_fr * cha2(icha)%fp_dep%orgn
-      cha2(icha)%fp_dep%sedp = cha1(icha)%sed%p_dep_fr * cha2(icha)%fp_dep%sedp
+      cha2(icha)%fp_dep%orgn = cha1(icha)%sed%n_dep_fr * depo_fr * ob(iob)%hin%orgn
+      cha2(icha)%fp_dep%sedp = cha1(icha)%sed%p_dep_fr * depo_fr * ob(iob)%hin%sedp
       cha2(icha)%fp_dep%nh3 = 0.
       
       !! compute flow rate at bankfull - assume rectangular
@@ -101,15 +121,30 @@
       !***tu check and assign value if %dat%chs is 0   
       if (cha1(icha)%dat%chs < .00001) then 
           cha1(icha)%dat%chs = .00001
-      end if  
-        
+      end if
+
       !vel = hyd_rad ** .6666 * Sqrt(cha1(icha)%dat%chs) / (n_mann + 0.0001)
-      ob(iob)%hin%flo = Max (0., ob(iob)%hin%flo)
-      vel = cha1(icha)%sed%q1_qm * ob(iob)%hin%flo / xarea / 86400.
-      qcms = xarea * vel
+      !! mean flow and q1 (m3/s) from the annual volume (m3/yr)
+      !! velocity at q1 from manning's equation, depth capped at bankfull
+      q_mean = ob(iob)%hin%flo / 31536000.
+      q1 = cha1(icha)%sed%q1_qm * q_mean
+      q_bf = xarea * hyd_rad ** .6666 * Sqrt(cha1(icha)%dat%chs) / (n_mann + 0.0001)
+      if (q1 >= q_bf) then
+        flo_dep = cha1(icha)%dat%chd
+        qcms = q_bf
+      else
+        flo_dep = manning_depth (q1, cha1(icha)%dat%chw, cha1(icha)%dat%chd,             &
+                                                     cha1(icha)%dat%chs, n_mann + 0.0001)
+        qcms = q1
+      end if
+      if (flo_dep > 0.) then
+        vel = qcms / (cha1(icha)%dat%chw * flo_dep)
+      else
+        vel = 0.
+      end if
       !! try qcms = q1 --> qcms = q1/qm * qm
       !qcms = cha1(icha)%sed%q1_qm * ob(iob)%hin%flo / 365.
-      
+
       !***tu cha1(icha)%dat%ch_clay over 65 giving floating point error quick fix
       if (cha1(icha)%dat%ch_clay > 65) then
           cha1(icha)%dat%ch_clay = 65
@@ -158,10 +193,10 @@
       cha2(icha)%bank_ero%sed = 0.8 * ebank_t
       cha2(icha)%bank_ero%nh3 = 0.2 * ebank_t       !using nh3 for bedload
       !! calculate bank erosion associated nutrients - ppm
-      cha2(icha)%bank_ero%orgn = cha2(icha)%bank_ero%sed * cha1(icha)%dat%n_conc
-      cha2(icha)%bank_ero%sedp = (1. - cha1(icha)%dat%p_bio) * cha2(icha)%bank_ero%sed * cha1(icha)%dat%p_conc
+      cha2(icha)%bank_ero%orgn = cha2(icha)%bank_ero%sed * cha1(icha)%dat%n_conc / 1000.
+      cha2(icha)%bank_ero%sedp = (1. - cha1(icha)%dat%p_bio) * cha2(icha)%bank_ero%sed * cha1(icha)%dat%p_conc / 1000.
       cha2(icha)%bank_ero%no3 = 0.
-      cha2(icha)%bank_ero%solp = cha1(icha)%dat%p_bio * cha2(icha)%bank_ero%sed * cha1(icha)%dat%p_conc
+      cha2(icha)%bank_ero%solp = cha1(icha)%dat%p_bio * cha2(icha)%bank_ero%sed * cha1(icha)%dat%p_conc / 1000.
       cha2(icha)%bank_ero%no2 = 0.
       
       !! assume sand in bank is deposited and rest is washload
@@ -176,9 +211,11 @@
       else
         q_sed_ppm = 0.0
       end if
-      ebtm_t = 0.0027 * qcms * q_sed_ppm * cha1(icha)%dat%chw
+      !! transport capacity (ppm and t)
+      sedcap_ppm = q_sed_ppm
+      sedcap_t = 0.0027 * qcms * q_sed_ppm * cha1(icha)%dat%chw
       !! check if > incoming sediment
-      if (ebtm_t * e_days > ob(iob)%hin%sed + ob(iob)%hin%nh3) then
+      if (sedcap_t * e_days > ob(iob)%hin%sed + ob(iob)%hin%nh3) then
         cha1(icha)%dat%d50_sub = 20.
         vel_crit_bd = 0.293 * (cha1(icha)%dat%d50_sub) ** 0.5
         if (vel_tot > vel_crit_bd) then
@@ -206,14 +243,18 @@
       else
         del_rto = .5 * cha1(icha)%dat%chd / dep_fall
       end if
-      cha2(icha)%bed_dep%sed = (1. - del_rto) * ob(iob)%hin%sed
-      cha2(icha)%bed_dep%orgn = cha1(icha)%sed%n_dep_fr * (1. - del_rto) * ob(iob)%hin%orgn
-      cha2(icha)%bed_dep%sedp = cha1(icha)%sed%p_dep_fr * (1. - del_rto) * ob(iob)%hin%sedp
+      !! channel deposition from the sediment left after flood plain deposition
+      sed_rem = ob(iob)%hin%sed - cha2(icha)%fp_dep%sed
+      cha2(icha)%bed_dep%sed = (1. - del_rto) * sed_rem
+      cha2(icha)%bed_dep%orgn = cha1(icha)%sed%n_dep_fr * (1. - del_rto) *                     &
+                                          (ob(iob)%hin%orgn - cha2(icha)%fp_dep%orgn)
+      cha2(icha)%bed_dep%sedp = cha1(icha)%sed%p_dep_fr * (1. - del_rto) *                     &
+                                          (ob(iob)%hin%sedp - cha2(icha)%fp_dep%sedp)
 
       !! calculate in channel nutrient losses -  input delivery ratio
       ch_flo = 1. - cha1(icha)%sed%fp_flo_fr
       cha2(icha)%ch_rout = cha_dr(icha)%instr_dr ** (ch_flo * ob(iob)%hin)
-      
+
       !! calculate in channel nutrient transformations
       ttime = cha1(icha)%dat%chl / (3.6 * (vel + 0.01))      !hr = km/(3.6*m/s)
       ttime = Min (24., ttime)
@@ -235,7 +276,25 @@
       cha2(icha)%bed_ero%no2 = 0.
 
       !! sediment leaving channel
-      ob(iob)%hd(1) = ob(iob)%hin + cha2(icha)%bank_ero + cha2(icha)%bed_ero - cha2(icha)%fp_dep + cha2(icha)%trans
+      !! subtract bed deposition, no constituent below zero
+      ob(iob)%hd(1) = ob(iob)%hin + cha2(icha)%bank_ero + cha2(icha)%bed_ero - cha2(icha)%fp_dep    &
+                                                   - cha2(icha)%bed_dep + cha2(icha)%trans
+      ob(iob)%hd(1)%flo = Max (0., ob(iob)%hd(1)%flo)
+      ob(iob)%hd(1)%sed = Max (0., ob(iob)%hd(1)%sed)
+      ob(iob)%hd(1)%orgn = Max (0., ob(iob)%hd(1)%orgn)
+      ob(iob)%hd(1)%sedp = Max (0., ob(iob)%hd(1)%sedp)
+      ob(iob)%hd(1)%no3 = Max (0., ob(iob)%hd(1)%no3)
+      ob(iob)%hd(1)%solp = Max (0., ob(iob)%hd(1)%solp)
+      ob(iob)%hd(1)%nh3 = Max (0., ob(iob)%hd(1)%nh3)
+
+      !! diversion withdraws a fraction of the outflow, water and constituents alike
+      if (cha_div_fr(icha) > 0.) then
+        write (1990, '(I6, 2x, A16, 7G14.5)') icha, cha1(icha)%name, cha_div_fr(icha) * ob(iob)%hd(1)%flo,  &
+          cha_div_fr(icha) * ob(iob)%hd(1)%sed, cha_div_fr(icha) * ob(iob)%hd(1)%orgn,                  &
+          cha_div_fr(icha) * ob(iob)%hd(1)%sedp, cha_div_fr(icha) * ob(iob)%hd(1)%no3,                  &
+          cha_div_fr(icha) * ob(iob)%hd(1)%solp
+        ob(iob)%hd(1) = (1. - cha_div_fr(icha)) * ob(iob)%hd(1)
+      end if
 
       write (1979, 300) icha, cha1(icha)%name, cha1(icha)%area_ha, &
           ' INFLOW     ', ob(iob)%hin,          &
@@ -283,4 +342,29 @@
       
       
       return
+
+      contains
+
+      !! depth (m) at which a rectangular channel of width w (m), bankfull depth d (m), slope s
+      !! and Manning's n carries flow q (m3/s); bisection, q below bankfull capacity
+      real function manning_depth (q, w, d, s, n)
+        real, intent (in) :: q, w, d, s, n
+        real :: lo, hi, h, qh
+        integer :: it
+        manning_depth = 0.
+        if (q <= 0.) return
+        lo = 0.
+        hi = d
+        do it = 1, 60
+          h = 0.5 * (lo + hi)
+          qh = w * h * (w * h / (w + 2. * h)) ** .6666 * Sqrt(s) / n
+          if (qh > q) then
+            hi = h
+          else
+            lo = h
+          end if
+        end do
+        manning_depth = 0.5 * (lo + hi)
+      end function manning_depth
+
       end subroutine cha_control1

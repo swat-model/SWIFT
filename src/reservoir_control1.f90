@@ -27,6 +27,7 @@
       res1(ires)%area_ha = ob(iob)%area_ha
             
       !! calculate Brune trap efficiency (deposition)
+      residence = 0.
       if (ob(iob)%hin%flo > 1.) then
         !! ha-m / m3
         residence = 10000. * res1(ires)%res_db%pvol / ob(iob)%hin%flo
@@ -34,12 +35,14 @@
       else
         trap_eff = 0.
       end if
-      
+
       !! assume outflow = inflow - evap + precip
       evap_m3 =  10. * cli(iwst)%pet_mm * res1(ires)%res_db%psa         !m3=10*ha*mm
       precip_m3 =  10. * cli(iwst)%precip_mm * res1(ires)%res_db%psa    !m3=10*ha*mm
-      ob(iob)%hd(1)%flo = ob(iob)%hin%flo - evap_m3 + precip_m3
-      
+      !! limit evaporation to inflow plus precipitation (no negative outflow)
+      ob(iob)%hd(1) = hz
+      ob(iob)%hd(1)%flo = Max (0., ob(iob)%hin%flo - evap_m3 + precip_m3)
+
       !! sediment and constituents leaving reservoir
       ob(iob)%hd(1)%sed = (1. - trap_eff) * ob(iob)%hin%sed
       ob(iob)%hd(1)%orgn = (1. - trap_eff) * ob(iob)%hin%orgn
