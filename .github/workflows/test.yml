@@ -3,7 +3,8 @@
 name: Build/Test SWIFT
 
 on:
-  push:
+  # Automatic runs are off: this repository has no SWIFT test case yet.
+  # Run by hand from the Actions tab once one is added.
   workflow_dispatch:
 
 permissions:

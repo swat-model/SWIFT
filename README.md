@@ -1,23 +1,25 @@
-[![Release](https://img.shields.io/github/release/tugraskan/SWIFT.svg?style=flat-square)](https://github.com/tugraskan/SWIFT/releases)
+[![Release](https://img.shields.io/github/release/swat-model/SWIFT.svg?style=flat-square)](https://github.com/swat-model/SWIFT/releases)
 # SWIFT
 
 The **Soil and Water Integrated Flow Tool** ([SWIFT](https://swift.gitbook.io/docs)) is an open-source model for rapidly estimating sediment and nutrient loads from small watersheds in the United States. Built upon the foundation of the SWAT+ framework, SWIFT leverages readily available data—such as watershed size, land use, and geographic location—to generate load estimates along with distributions that capture the inherent uncertainties of the estimation process. It employs export coefficients originally derived from the Soil and Water Assessment Tool (SWAT) and incorporates delivery ratios informed by the Conservation Effects and Assessment Project (CEAP). This approach makes SWIFT a practical tool for assessing non-point source pollution, soil erosion prevention, and the broader environmental impacts of land use and management practices.
 
-This repository is based on the original SWAT+ repository and has been updated to incorporate the SWIFT framework. It includes the latest SWIFT source code along with test data to compile and validate the executable across various compilers and platforms.
- 
+Release 1.0.0 is the code described in the paper "The Soil and Water Integrated Flow Tool (SWIFT): Model Development". It reads `hru_exco.swf` in the multi-line layout that SWAT+ wrote before August 2024. The `main` branch has the same model and also reads the one-line layout that current SWAT+ writes. To cite SWIFT, see [CITATION.cff](CITATION.cff).
+
+The build setup in this repository was adapted from the SWAT+ repository. The repository's earlier history, from when it held the SWAT+ source, is kept on the `archive/swatplus-era` branch.
+
 
 ## Repository
 
-Get the SWIFT sources by cloning the forked repository using `git`.  
+Get the SWIFT sources by cloning the repository using `git`.
 
 ```bash
-$ git clone https://github.com/<user>/swift.git
+$ git clone https://github.com/swat-model/SWIFT.git
 ```
 
-Or, download the sources directly from the artifacts, unzip. Use a tagged version (preferred).
+Or download a release from the [releases page](https://github.com/swat-model/SWIFT/releases), for example:
 
 ```bash
-$ wget https://github.com/tugraskan/SWIFT/archive/refs/tags/61.0.zip
+$ wget https://github.com/swat-model/SWIFT/archive/refs/tags/1.0.0.zip
 ```
 
 ## Directory Structure
@@ -37,14 +39,10 @@ swift
 │           ├── *.mod.tstamp
 │           ├── src
 │           └── ...
-├── data                      ---> contains all data sets for testing
-│   ├── Ames_sub1
-│   ├── <other>
-│   └── ...
 ├── src                       ---> contains all swift Fortran source files
 │   └── *.f90
-├── test                      ---> contains all unit tests sources
-│   ├── check.py
+├── test                      ---> contains the test scripts
+│   ├── spcheck.py
 │   └── ...
 ├── doc                       ---> contains all hosted documentation
 ├── CMakeLists.txt            ---> cmake project file
@@ -61,8 +59,8 @@ In addition to CMake, the following tools are also needed:
 
 - `git` tool for version control
 - `make` tool (for building)
-- `gfortran` or `ifort/ifx` compiler and linker (for compiling/linking)
-- `python3` (for testing, optional)
+- Intel `ifx` or `ifort` compiler and linker (for compiling/linking). `gfortran` does not yet compile the sources with the settings in `CMakeLists.txt`.
+- `python3` (only for running regression tests; this repository has no SWIFT test case yet)
 - `ford` (for documentation generation)
 
 Use the operating system's preferred way of adding those tools to your installation. There is certainly more than one way of getting and installing them.
@@ -80,7 +78,7 @@ __The following sections are emphasizing various development aspects.__
 
 ## Documentation and References
 
-[SWIFT Source Documentation on GitHub](https://tugraskan.github.io/SWIFT)
+SWIFT source documentation can be generated with FORD (`ford ford.md` after configuring with CMake). It is not hosted online yet.
 
 ! Planned [SWIFT Input/Output Documentation on Gitbook]()
 

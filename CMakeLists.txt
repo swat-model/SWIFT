@@ -7,7 +7,7 @@ endif()
 
 cmake_minimum_required(VERSION 3.20)
 
-project(swift VERSION 0.2 LANGUAGES Fortran)
+project(swift VERSION 1.0.0 LANGUAGES Fortran)
 
 include(CTest)
 
@@ -27,6 +27,10 @@ if(NOT TAG)
     endif()
 endif()
 
+
+# On Windows, link the Fortran and C runtime libraries statically, so the
+# program runs without Intel's runtime DLLs installed.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
 if (UNIX)
     if(CMAKE_Fortran_COMPILER_ID STREQUAL Intel)
@@ -138,7 +142,10 @@ install(TARGETS ${SWIFT_EXE} DESTINATION RUNTIME DESTINATION ${PROJECT_SOURCE_DI
 
 #############################################################################
 # Testing
-find_package(Python3 REQUIRED)
+# Python is needed only to run the regression test. The test is registered
+# only when its reference data is present; this repository has no SWIFT
+# test case yet.
+find_package(Python3)
 
 set(spcheck "${PROJECT_SOURCE_DIR}/test/spcheck.py")
 set(exe_path "${PROJECT_BINARY_DIR}/${SWIFT_EXE}")
@@ -149,7 +156,9 @@ set(ref_dir  "${PROJECT_SOURCE_DIR}/data/Ames_sub1/SWIFT")
 set(rerr "0.01")
 set(aerr "1e-8")
 
-add_test(Ames_sub1 ${Python3_EXECUTABLE} ${spcheck} ctest ${exe_path} ${ref_dir} ${test_dir} --abserr ${aerr} --relerr ${rerr})
+if(Python3_FOUND AND EXISTS "${ref_dir}")
+    add_test(Ames_sub1 ${Python3_EXECUTABLE} ${spcheck} ctest ${exe_path} ${ref_dir} ${test_dir} --abserr ${aerr} --relerr ${rerr})
+endif()
 # add_test(Ithaca_sub6 python3 ${check_py} ${exe_path} ${ref_dir}/Ithaca_sub6 ${test_dir} ${aerr} ${rerr})
 
 

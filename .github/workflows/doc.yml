@@ -3,11 +3,8 @@
 name: Document SWIFT 
   
 on:
-  push:
-    tags:
-      - '*.*'
-      - '*.*.*'
-
+  # Automatic runs on tags are off: GitHub Pages is not set up for this
+  # repository yet. Run by hand from the Actions tab once it is.
   workflow_dispatch:
    
 permissions:
