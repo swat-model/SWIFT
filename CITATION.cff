@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+title: Soil and Water Integrated Flow Tool (SWIFT)
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Mohamed F.
+    family-names: Mahmoud
+    orcid: 'https://orcid.org/0009-0009-0812-8280'
+  - given-names: Jeffrey G.
+    family-names: Arnold
+  - given-names: Peter M.
+    family-names: Allen
+  - given-names: Michael J.
+    family-names: White
+    orcid: 'https://orcid.org/0000-0002-1641-0077'
+  - given-names: Natalja
+    family-names: Čerkasova
+    orcid: 'https://orcid.org/0000-0003-2894-3935'
+  - given-names: Taci
+    family-names: Ugraskan
+  - given-names: Ryan T.
+    family-names: Bailey
+    orcid: 'https://orcid.org/0000-0002-6539-1474'
+  - given-names: Mahshid
+    family-names: Mohammad Zadeh
+  - given-names: Mazdak
+    family-names: Arabi
+repository-code: 'https://github.com/swat-model/SWIFT'
+abstract: >-
+  SWIFT (Soil and Water Integrated Flow Tool) is a Fortran model that
+  routes the average annual export coefficients of a SWAT+ model once
+  through the SWAT+ network of hydrologic response units, routing units,
+  aquifers, reservoirs, wetlands and channels, and reports every process
+  term for every channel so each source can be tracked to every reach.
+keywords:
+  - SWIFT
+  - SWAT+
+  - water quality model
+  - nitrogen
+  - phosphorus
+  - sediment
+  - export coefficients
+  - source tracking
+license: LGPL-2.1-only
+version: 1.0.0
