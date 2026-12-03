@@ -44,6 +44,54 @@ The filenames below are the names configured in the example. SWIFT reads the gro
 
 The source defaults for `chan_dat.swf`, `chan_dr.swf`, and `aqu_dr.swf` are `cha_dat.swf`, `cha_dr.swf`, and `aqu_dat.swf`. The optional `chan_div.swf` sits outside `file_cio.swf` and gives the channel number and withdrawal fraction.
 
+## Table 3. Channel parameters in chan_dat.swf
+
+After the title and header, SWIFT reads all geometry and material rows, followed by all sediment and nutrient rows. The fields below follow the read order in each block.
+
+| Field | Geometry and material properties | Units |
+| --- | --- | --- |
+| `id` | Channel number matching `chandeg.con` | — |
+| `name` | Channel name. The connection file supplies the name used in routing. | — |
+| `order` | Stream order, available as a calibration condition | — |
+| `chw` | Channel width | m |
+| `chd` | Channel depth | m |
+| `chs` | Channel slope | m/m |
+| `chl` | Channel length | km |
+| `chn` | Channel Manning roughness coefficient | — |
+| `chk` | Channel-bed hydraulic conductivity | mm/h |
+| `cherod` | Channel erodibility parameter | — |
+| `cov` | Tree-related bank cohesion factor | — |
+| `sinu` | Channel sinuosity, measured as channel length divided by straight-line length | ratio |
+| `chseq` | Equilibrium channel slope | m/m |
+| `d50` | Median channel sediment diameter | mm |
+| `ch_clay` | Clay content of bank and bed material | % |
+| `carbon` | Carbon content of bank and bed material | % |
+| `ch_bd` | Dry bulk density of channel material | t/m³ |
+| `chss` | Channel side slope | — |
+| `d50_sub` | Median subsurface bed-material diameter. The bed-erosion calculation sets this field to 20 mm before use. | mm |
+| `fps` | Floodplain slope | m/m |
+| `fpn` | Floodplain Manning roughness coefficient | — |
+| `n_conc` | Nitrogen concentration in channel-bank material | mg/kg |
+| `p_conc` | Phosphorus concentration in channel-bank material | mg/kg |
+| `p_bio` | Bioavailable fraction of channel-bank phosphorus | fraction |
+
+| Field | Sediment and nutrient parameters | Units |
+| --- | --- | --- |
+| `id` | Channel number matching `chandeg.con` | — |
+| `name` | Channel name in the sediment record | — |
+| `q1_qm` | Ratio of the flow exceeded 1% of the time to mean flow | ratio |
+| `rcurv_exp` | Sediment rating-curve exponent for the overbank concentration adjustment | — |
+| `fp_inun_days` | Floodplain inundation days per year | days/year |
+| `fp_flo_fr` | Fraction of annual flow that goes overbank | fraction |
+| `wd_yr` | Channel widening parameter | channel widths/year |
+| `ch_fp_w_rto` | Channel-to-floodplain width ratio | ratio |
+| `ch_nsol_part` | Rate of conversion from nitrate nitrogen to organic nitrogen | h⁻¹ |
+| `ch_psol_part` | Rate of conversion from soluble phosphorus to sediment-bound phosphorus | h⁻¹ |
+| `n_dep_fr` | Factor controlling organic nitrogen deposition with sediment | fraction |
+| `p_dep_fr` | Factor controlling sediment-bound phosphorus deposition | fraction |
+
+The reader consumes `chk`, `cherod`, `chseq`, `carbon`, `chss`, `fps`, `fpn`, `wd_yr`, `ch_fp_w_rto`, and the sediment-block name. The checked routing calculation does not use them.
+
 ## Detailed I/O map
 
 The [SWIFT I/O map](swift-io-map.json) provides input and output record layouts, ordered fields, types, source references, and documented units, defaults, and limits. The [paper-code commit](https://github.com/swat-model/SWIFT/commit/2579ea1a915e6bbd2def0cc9b40b106d881414f0) and the [checked main commit](https://github.com/swat-model/SWIFT/commit/a8757d43eb714128a72ef0fa3f9350f9351ca1d0) use different HRU export layouts.
